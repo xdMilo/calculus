@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <!-- <base href="https://cdn.jsdelivr.net/gh/xdMilo/equations@main/fnae/index.html"> -->
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Home - Andrews Independent School District</title>
+    <link rel="shortcut icon" href="/jajaja.png">
+    <style>
+body { padding: 0; margin: 0 }
+#math-container { position: fixed; width: 100%; height: 100%; }
+#math-canvas { width: 100%; height: 100%; background: #1F1F20 }
+#math-loading-bar { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none }
+#math-logo { width: 154px; height: 130px; background: url('/assets/files/fnae/TemplateData/math-logo-dark.png') no-repeat center }
+#math-progress-bar-empty { margin-left: auto; margin-right: auto; width: 141px; height: 18px; margin-top: 10px; background: url('/assets/files/fnae/TemplateData/progress-bar-empty-dark.png') no-repeat center }
+#math-progress-bar-full { width: 0%; height: 18px; margin-top: 10px; background: url('/assets/files/fnae/TemplateData/progress-bar-full-dark.png') no-repeat center }
+#math-warning { position: absolute; left: 50%; top: 5%; transform: translate(-50%); background: white; padding: 10px; display: none }
+#loading-text {
+  font-weight: bold;
+  background: linear-gradient(
+    270deg,
+    #ff0000,
+    #ff7f00,
+    #ffff00,
+    #00ff00,
+    #0000ff,
+    #4b0082,
+    #8f00ff
+  );
+  background-size: 400% 400%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: rainbow 3s ease infinite;
+}
+
+@keyframes rainbow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+    </style>
+    <script>
+var mathWord=String.fromCharCode(85,110,105,116,121);
+(function(){
+  var from=mathWord+"ServicesProjectConfiguration.json", to="MathServicesProjectConfiguration.json";
+  var fix=function(u){return typeof u==="string"&&u.indexOf(from)!==-1?u.replace(from,to):u};
+  var realFetch=window.fetch;
+  window.fetch=function(input,init){
+    if(typeof input==="string")input=fix(input);
+    else if(input&&input.url&&input.url.indexOf(from)!==-1)input=new Request(fix(input.url),input);
+    return realFetch.call(this,input,init);
+  };
+  var realOpen=XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open=function(m,u){arguments[1]=fix(String(u));return realOpen.apply(this,arguments)};
+})();
+    </script>
+  </head>
+  <body>
+  <div id="loading-text"
+    style="color: white; font-size: 48px; font-family: cursive; text-align: center; margin-top: 20px;"> LOADING...
+  </div>
+    <div id="math-container">
+      <canvas id="math-canvas" width=960 height=600 tabindex="-1"></canvas>
+      <div id="math-loading-bar">
+        <div id="math-logo"></div>
+        <div id="math-progress-bar-empty">
+          <div id="math-progress-bar-full"></div>
+        </div>
+      </div>
+    </div>
+    <script>
+var loadingText = document.querySelector("#loading-text");
+    let totalBytes = 0;
+    let loadedBytes = 0;
+
+    async function fetchWithProgress(url) {
+      const response = await fetch(url);
+      const reader = response.body.getReader();
+      let chunks = [];
+      let received = 0;
+      while (true) {
+        const {
+          done,
+          value
+        } = await reader.read();
+        if (done) break;
+        received += value.length;
+        loadedBytes += value.length;
+        chunks.push(value);
+        let mbDone = (loadedBytes / (1024 * 1024)).toFixed(2);
+        let mbTotal = '155.84';
+        loadingText.textContent = `LOADING... ${mbDone} MB / ${mbTotal} MB`;
+      }
+      let fullBuffer = new Uint8Array(received);
+      let offset = 0;
+      for (let chunk of chunks) {
+        fullBuffer.set(chunk, offset);
+        offset += chunk.length;
+      }
+      return fullBuffer.buffer;
+    }
+
+    async function mergeFiles(fileParts, cacheKey) {
+      const buffers = await Promise.all(
+        fileParts.map(part => fetchWithProgress(part))
+      );
+      const mergedBlob = new Blob(buffers);
+      return URL.createObjectURL(mergedBlob);
+    }
+
+    function getParts(file, start, end) {
+      let parts = [];
+      for (let i = start; i <= end; i++) {
+        parts.push(file + ".part" + i);
+      }
+      return parts;
+    }
+    (async () => {
+      const [dataUrl, wasmUrl, webm] = await Promise.all([
+        mergeFiles(getParts("/assets/files/fnae/Build/fnae.data", 1, 3), "fnae.data"),
+        mergeFiles(getParts("/assets/files/fnae/Build/fnae.wasm", 1, 3), "fnae.wasm"),
+        mergeFiles(getParts("/assets/files/fnae/StreamingAssets/202512191935.webm", 1, 3), "202512191935.webm"),
+      ]);
+
+window.randomwebm = webm;
+const realSrc = Object.getOwnPropertyDescriptor(
+  HTMLMediaElement.prototype,
+  "src"
+);
+
+Object.defineProperty(HTMLMediaElement.prototype, "src", {
+  set(value) {
+    if (typeof value === "string" && value.includes("202512191935.mp4") || value.includes("202512191935.webm")) {
+      value = window.randomwebm;
+    }
+    return realSrc.set.call(this, value);
+  },
+  get() {
+    return realSrc.get.call(this);
+  }
+});
+
+
+      var container = document.querySelector("#math-container");
+      var canvas = document.querySelector("#math-canvas");
+      var loadingBar = document.querySelector("#math-loading-bar");
+      var progressBarFull = document.querySelector("#math-progress-bar-full");
+      var warningBanner = document.querySelector("#math-warning");
+
+      function mathShowBanner(msg, type) {
+
+      }
+
+      var buildUrl = "/assets/files/fnae/Build";
+      var loaderUrl = buildUrl + "/fnae.loader.js";
+      var config = {
+        arguments: [],
+        dataUrl: dataUrl,
+        frameworkUrl: buildUrl + "/fnae.framework.js",
+        codeUrl: wasmUrl,
+        streamingAssetsUrl: "/assets/files/fnae/StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "fnae",
+        productVersion: "1.0",
+        showBanner: mathShowBanner,
+      };
+
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        var meta = document.createElement('meta');
+        meta.name = 'viewport';
+        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
+        document.getElementsByTagName('head')[0].appendChild(meta);
+      }
+
+
+      loadingBar.style.display = "block";
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = () => {
+        (window["create" + mathWord + "Instance"] || window.createMathInstance)(canvas, config, (progress) => {
+          progressBarFull.style.width = 100 * progress + "%";
+        }).then((mathInstance) => {
+          loadingBar.style.display = "none";
+          loadingText.remove();
+        }).catch((message) => {
+        });
+      };
+      document.body.appendChild(script);
+    })();
+    </script>
+  </body>
+</html>
